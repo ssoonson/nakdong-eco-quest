@@ -3,22 +3,18 @@ import { assets } from '../engine/assetLoader.js';
 import { drawFallbackBackground, drawFallbackSprite } from '../engine/fallbackRenderer.js';
 import { synth } from '../audio/chiptuneSynth.js';
 
-/**
- * 플레이어 직접 참여형 조우 씬
- * - 토종 생물: 쓰레기 줍기 / 물 깨끗이 하기 / 조용히 관찰 / 인사하고 가기 (친밀도 0 -> 100%)
- * - 외래종: 먹이 유인 / 수거망 / 도감 보기 / 물러나기 (경계심 100 -> 35% 이하 후 격리)
- * - 버튼 추천 강조(노란 배경 + ▶)는 1구역 첫 버들치 튜토리얼에서만 안내
- */
 export class EncounterScene {
   constructor(game, speciesId, hotspotId) {
     this.game = game;
     this.species = SPECIES_DATA[speciesId];
     this.hotspotId = hotspotId;
     this.isNative = this.species.category === 'native';
+    this.isPlant = Boolean(this.species.isPlant);
+    this.isBoss = Boolean(this.species.isBoss);
     this.isTutorial =
       this.species.id === 'beodeulchi' && !this.game.state.ecoDex.beodeulchi;
 
-    this.meter = this.isNative ? 20 : 100; // 토종: 친밀도, 외래종: 경계심
+    this.meter = this.isNative ? 20 : 100;
     this.trashCleaned = false;
     this.observed = false;
     this.message = this.species.introMsg;
@@ -46,15 +42,13 @@ export class EncounterScene {
   }
 
   render(ctx, W, H) {
-    const bgKey = this.game.state.timeOfDay === 'NIGHT' ? 'bg_encounter_night' : 'bg_encounter_day';
+    const bgKey = this.isBoss || this.game.state.timeOfDay === 'NIGHT'
+      ? 'bg_encounter_night'
+      : 'bg_encounter_day';
     const bg = assets.get(bgKey);
-    if (bg) {
-      ctx.drawImage(bg, 0, 0, W, H);
-    } else {
-      drawFallbackBackground(ctx, bgKey, W, H);
-    }
+    if (bg) ctx.drawImage(bg, 0, 0, W, H);
+    else drawFallbackBackground(ctx, bgKey, W, H);
 
-    // 1) 좌하단 플레이어 뒷모습 (도구 들고 직접 참여)
     const playerKey = this.isNative ? 'player_action_care' : 'player_action_net';
     const pImg = assets.get(playerKey);
     const pBob = Math.sin(this.time * 3.5) * 3;
@@ -62,42 +56,30 @@ export class EncounterScene {
     const pY = H * 0.57 + pBob;
     const pSize = H * 0.42;
 
-    if (pImg) {
-      ctx.drawImage(pImg, pX - pSize * 0.5, pY - pSize * 0.5, pSize, pSize);
-    } else {
-      drawFallbackSprite(ctx, playerKey, pX, pY, pSize * 0.65, this.game.state.nickname);
-    }
+    if (pImg) ctx.drawImage(pImg, pX - pSize * 0.5, pY - pSize * 0.5, pSize, pSize);
+    else drawFallbackSprite(ctx, playerKey, pX, pY, pSize * 0.65, this.game.state.nickname);
 
-    // 2) 우상단 생물 스프라이트
     const spImg = assets.get(this.species.spriteKey);
     const shakeX = this.shakeTimer > 0 ? Math.sin(this.time * 55) * 9 : 0;
     const floatY = Math.sin(this.time * 2.8) * 6;
     const spX = W * 0.69 + shakeX;
     const spY = H * 0.41 + floatY;
-    const spSize = H * 0.34;
+    const spSize = H * (this.isBoss ? 0.40 : 0.34);
 
     if (!(this.finished && !this.isNative)) {
-      if (spImg) {
-        ctx.drawImage(spImg, spX - spSize * 0.5, spY - spSize * 0.5, spSize, spSize);
-      } else {
-        drawFallbackSprite(ctx, this.species.spriteKey, spX, spY, spSize * 0.72, this.species.name);
-      }
+      if (spImg) ctx.drawImage(spImg, spX - spSize * 0.5, spY - spSize * 0.5, spSize, spSize);
+      else drawFallbackSprite(ctx, this.species.spriteKey, spX, spY, spSize * 0.72, this.species.name);
     }
 
-    // 3) 토종 조우 시 물에 떠 있는 페트병 쓰레기 소품
     if (this.isNative && !this.trashCleaned) {
       const bottle = assets.get('prop_trash_bottle');
       const bx = W * 0.78;
       const by = H * 0.53 + Math.sin(this.time * 4) * 3;
       const bSize = H * 0.11;
-      if (bottle) {
-        ctx.drawImage(bottle, bx - bSize / 2, by - bSize / 2, bSize, bSize);
-      } else {
-        drawFallbackSprite(ctx, 'prop_trash_bottle', bx, by, bSize * 0.8, '병');
-      }
+      if (bottle) ctx.drawImage(bottle, bx - bSize / 2, by - bSize / 2, bSize, bSize);
+      else drawFallbackSprite(ctx, 'prop_trash_bottle', bx, by, bSize * 0.8, '병');
     }
 
-    // 4) 하트 / 반짝임 이펙트
     if (this.sparkleTimer > 0) {
       ctx.save();
       ctx.font = 'bold 34px NeoDunggeunmo, sans-serif';
@@ -107,7 +89,6 @@ export class EncounterScene {
       ctx.restore();
     }
 
-    // 5) 수거망 성공 이펙트
     if (this.netAnimTimer > 0) {
       ctx.save();
       ctx.strokeStyle = '#ffe37a';
@@ -131,14 +112,14 @@ export class EncounterScene {
     const ui = this.game.uiLayer;
     const s = this.game.state;
     const heartsStr = '❤️'.repeat(s.player.hearts) + '🤍'.repeat(s.player.maxHearts - s.player.hearts);
-    const barClass = this.isNative
-      ? ''
-      : (this.meter <= 35 ? 'warn' : 'danger');
+    const barClass = this.isNative ? '' : (this.meter <= 35 ? 'warn' : 'danger');
     const netReady = !this.isNative && this.meter <= 35;
 
-    // 1구역 첫 버들치 튜토리얼에서만 추천 행동 강조
     const guideAct = this.getTutorialGuideAction();
     const isGuide = (act) => guideAct === act;
+
+    const lureLabel = this.isPlant ? '덩굴·줄기 정리' : '먹이 유인';
+    const netLabel = this.isPlant ? '제초 봉투 수거' : (this.isBoss ? '대형 수거망' : '수거망 격리');
 
     ui.innerHTML = `
       <div class="rpg-box enc-enemy-status">
@@ -161,7 +142,10 @@ export class EncounterScene {
           <span>${heartsStr}</span>
         </div>
         <div class="status-sub">
-          ${this.isNative ? '🔍 돋보기 · 집게 준비 완료' : `🥅 수거망 보유 · ${netReady ? '지금 격리 가능!' : '경계심 35% 이하로 낮추기'}`}
+          ${this.isNative
+            ? '🔍 돋보기 · 집게 준비 완료'
+            : `${this.isPlant ? '🧤 제초 장갑' : '🥅 수거망'} · ${netReady ? '지금 수거 가능!' : '경계심 35% 이하로 낮추기'}`
+          }
         </div>
       </div>
 
@@ -179,8 +163,8 @@ export class EncounterScene {
               <button class="rpg-btn ${this.finished ? 'recommended' : ''}" data-act="leave" ${this.locked ? 'disabled' : ''}>${this.finished ? '▶ 돌아가기' : '인사하고 가기'}</button>
             `
             : `
-              <button class="rpg-btn" data-act="lure" ${this.locked || this.finished ? 'disabled' : ''}>먹이 유인</button>
-              <button class="rpg-btn" data-act="net" ${this.locked || this.finished ? 'disabled' : ''}>수거망 격리</button>
+              <button class="rpg-btn" data-act="lure" ${this.locked || this.finished ? 'disabled' : ''}>${lureLabel}</button>
+              <button class="rpg-btn" data-act="net" ${this.locked || this.finished ? 'disabled' : ''}>${netLabel}</button>
               <button class="rpg-btn" data-act="hint" ${this.locked || this.finished ? 'disabled' : ''}>도감 힌트</button>
               <button class="rpg-btn ${this.finished ? 'recommended' : ''}" data-act="leave" ${this.locked ? 'disabled' : ''}>${this.finished ? '▶ 돌아가기' : '물러나기'}</button>
             `
@@ -205,12 +189,8 @@ export class EncounterScene {
       this.finishReturn();
       return;
     }
-
-    if (this.isNative) {
-      this.handleNativeAction(act);
-    } else {
-      this.handleInvasiveAction(act);
-    }
+    if (this.isNative) this.handleNativeAction(act);
+    else this.handleInvasiveAction(act);
   }
 
   handleNativeAction(act) {
@@ -258,13 +238,13 @@ export class EncounterScene {
     if (act === 'lure') {
       synth.playSfx('lure');
       this.shakeTimer = 0.35;
-      const drop = 35 + Math.floor(Math.random() * 12);
+      const drop = this.isBoss ? 34 : (36 + Math.floor(Math.random() * 10));
       this.meter = Math.max(10, this.meter - drop);
 
       if (this.meter <= 35) {
-        this.message = `${this.species.lureMsg} 지금 [수거망 격리]를 눌러 안전하게 옮겨요!`;
+        this.message = `${this.species.lureMsg} 지금 수거 버튼으로 안전하게 옮겨요!`;
       } else {
-        this.message = `${this.species.lureMsg} 한 번 더 유인하면 안전하게 격리할 수 있어요!`;
+        this.message = `${this.species.lureMsg} 한 번 더 진정시키면 안전하게 수거할 수 있어요!`;
       }
       this.renderUI();
       return;
@@ -278,14 +258,13 @@ export class EncounterScene {
         this.message = `${this.species.failNetMsg} (${this.species.splashMsg})`;
         if (this.game.state.player.hearts <= 0) {
           this.finished = true;
-          this.message = '체력이 다 떨어졌어요! 잠시 벤치에서 쉬고 다시 도전해요.';
+          this.message = '체력이 다 떨어졌어요! 잠시 숨을 고르고 다시 도전해요.';
           this.game.state.player.hearts = this.game.state.player.maxHearts;
         }
         this.renderUI();
         return;
       }
 
-      // 안전 격리 성공!
       synth.playSfx('success');
       this.netAnimTimer = 1.0;
       this.meter = 0;

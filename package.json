@@ -1,7 +1,7 @@
 {
   "name": "nakdong-eco-quest",
   "version": "1.0.0",
-  "description": "낙동강 생태 지킴이: 에코 퀘스트 (Phase 1 - 초등 1~2학년 생태 탐험 RPG)",
+  "description": "낙동강 생태 지킴이: 에코 퀘스트 (초등 1~2학년 생태 탐험 RPG)",
   "type": "module",
   "scripts": {
     "dev": "vite",

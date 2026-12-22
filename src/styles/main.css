@@ -629,40 +629,6 @@ html, body {
   font-size: 0.86em;
 }
 
-/* Debug Toolbar */
-.debug-bar {
-  position: absolute;
-  left: 1.8%;
-  bottom: 2.2%;
-  padding: 0.45em 0.65em;
-  background: rgba(18, 26, 24, 0.9);
-  color: #e6ffef;
-  border: 2px solid #59e38a;
-  border-radius: 4px;
-  font-size: 0.7em;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45em;
-  max-width: 96%;
-  z-index: 30;
-}
-
-.debug-bar button {
-  font-family: var(--font-pixel);
-  font-size: 0.95em;
-  background: #233831;
-  color: #ffffff;
-  border: 1px solid #6bf09d;
-  border-radius: 3px;
-  padding: 0.25em 0.5em;
-  cursor: pointer;
-}
-
-.debug-bar button:hover {
-  background: #33574a;
-}
-
 /* Toast Notification */
 .toast-msg {
   position: absolute;
@@ -692,4 +658,147 @@ html, body {
   text-align: center;
   word-break: keep-all;
   white-space: nowrap;
+}
+
+/* Champion Quiz Panel */
+.quiz-panel {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: 2.2%;
+  height: 25%;
+  padding: 0.75em 1.1em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.55em;
+}
+
+.quiz-question {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: 1.06em;
+  font-weight: bold;
+  word-break: keep-all;
+}
+
+.quiz-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65em;
+  flex: 1;
+}
+
+.quiz-choice-btn {
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  font-size: 0.94em;
+  word-break: keep-all;
+  padding: 0.35em 0.5em;
+}
+
+/* Hall of Fame Certificate */
+.cert-card {
+  width: min(920px, 92%);
+  max-height: 92%;
+  background: #fffdf4;
+  padding: 1.1em 1.5em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  align-items: center;
+  overflow-y: auto;
+}
+
+.cert-header {
+  text-align: center;
+}
+
+.cert-medal {
+  margin-top: 0.3em;
+}
+
+.cert-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 1.1em;
+  align-items: center;
+}
+
+.cert-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.45em;
+}
+
+.cert-portrait {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.cert-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+
+.cert-polaroids {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6em;
+}
+
+.polaroid {
+  background: #ffffff;
+  border: 3px solid var(--box-border);
+  padding: 0.35em;
+  text-align: center;
+  font-size: 0.78em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+}
+
+.polaroid-pic {
+  height: 92px;
+  background: #b7deec;
+  border: 2px solid var(--box-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.polaroid-pic.night {
+  background: #1b2d47;
+}
+
+.polaroid-pic img {
+  max-width: 85%;
+  max-height: 90%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.cert-scores {
+  border: 3px solid var(--box-border);
+  background: #f4fbf6;
+  padding: 0.55em 0.85em;
+  font-size: 0.84em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+}
+
+.cert-actions {
+  display: flex;
+  gap: 0.7em;
+  flex-wrap: wrap;
+  justify-content: center;
 }

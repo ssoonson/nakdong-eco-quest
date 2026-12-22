@@ -39,7 +39,7 @@ export class TitleScene {
         <div class="rpg-box title-banner">
           <div class="title-sub">🌿 낙동강 · 대천천 생태 탐험 RPG</div>
           <h1 class="title-main">낙동강 생태 지킴이: 에코 퀘스트</h1>
-          <div class="title-phase">Phase 1 · 금정산 계곡 &amp; 화명 대천천 복원 작전</div>
+          <div class="title-phase">금정산 계곡부터 을숙도 · 에코센터까지 (전 구역 완전판)</div>
         </div>
 
         <div class="rpg-box title-card">
@@ -68,7 +68,7 @@ export class TitleScene {
             }
           </div>
           <div style="font-size:0.74em;color:#4f5d5a;">
-            토종은 보살피고, 외래종은 수거망으로 안전하게 격리해요! (좌표 편집: D키)
+            토종은 보살피고, 외래종은 격리하고, 멸종위기종은 카메라로 지켜요!
           </div>
         </div>
       </div>

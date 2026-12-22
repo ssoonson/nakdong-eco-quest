@@ -42,8 +42,8 @@ export function renderEcoGearModal(container, state, callbacks) {
         const unlocked = Boolean(status);
         const url = assets.getUrl(sp.spriteKey);
         const statusBadge = unlocked
-          ? (status === 'CARED' ? '돌봄 완료' : '격리 완료')
-          : (sp.phase === 2 ? 'Phase 2' : '미발견');
+          ? (status === 'CARED' ? '돌봄 완료' : (status === 'PHOTOGRAPHED' ? '촬영 완료' : '격리 완료'))
+          : '미발견';
         return `
           <button class="rpg-btn dex-item ${selectedSpeciesId === id ? 'active' : ''}" data-sp="${id}">
             <span class="dex-item-left">
@@ -84,7 +84,7 @@ export function renderEcoGearModal(container, state, callbacks) {
                 <div>✨ <strong>힌트:</strong> ${sp.hint}</div>
               `
               : `
-                <div>🔍 <strong>발견 힌트:</strong> ${sp.phase === 2 ? '3~4구역(Phase 2)에서 만날 수 있어요!' : `${sp.habitat} 주변을 살펴보세요!`}</div>
+                <div>🔍 <strong>발견 힌트:</strong> ${sp.habitat} (${sp.activeTime}) 주변을 살펴보세요!</div>
               `
             }
           </div>
@@ -102,15 +102,14 @@ export function renderEcoGearModal(container, state, callbacks) {
       const cards = WORLD_ZONES_META.map((z) => {
         const isCurrent = state.zoneId === z.id;
         const pct = state.ecoHealth[z.id] ?? 0;
-        const locked = z.phase === 2;
         return `
-          <div class="zone-card ${isCurrent ? 'current' : ''} ${locked ? 'locked' : ''}">
+          <div class="zone-card ${isCurrent ? 'current' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <strong>${isCurrent ? '📍 ' : ''}${z.name}</strong>
-              ${locked ? '<span class="tag info">예정</span>' : `<span class="tag native">${pct}%</span>`}
+              <span class="tag native">${pct}%</span>
             </div>
             <div style="font-size:0.78em;color:#4a5856;">${z.desc}</div>
-            ${!locked ? `<div class="pixel-bar"><div class="pixel-bar-fill" style="width:${pct}%"></div></div>` : ''}
+            <div class="pixel-bar"><div class="pixel-bar-fill" style="width:${pct}%"></div></div>
           </div>
         `;
       }).join('');
@@ -132,8 +131,8 @@ export function renderEcoGearModal(container, state, callbacks) {
         <div class="rpg-box panel-pad" style="align-items:center;justify-content:center;text-align:center;">
           <div style="font-size:1.3em;">지금 시간은 <strong>${isDay ? '☀️ 쨍쨍한 낮' : '🌙 깜깜한 밤'}</strong>이에요!</div>
           <div style="font-size:0.86em;color:#4a5856;max-width:34em;line-height:1.5;">
-            낮과 밤을 바꾸면 강의 분위기가 달라져요.<br/>
-            밤에는 물가에 반딧불이가 반짝반짝 날아다녀요!
+            낮에는 가시연꽃·큰고니가 나타나고,<br/>
+            밤에는 거대 뉴트리아와 반짝이는 수달 발자국을 만날 수 있어요!
           </div>
           <div style="display:flex;gap:0.8em;margin-top:0.5em;">
             <button class="rpg-btn ${isDay ? 'active' : ''}" data-set-time="DAY" style="min-width:9em;min-height:56px;">☀️ 낮으로 바꾸기</button>
@@ -154,7 +153,7 @@ export function renderEcoGearModal(container, state, callbacks) {
           <div style="font-size:1.15em;">💾 <strong>${state.nickname}</strong>의 탐험 기록</div>
           <div style="font-size:0.86em;color:#4a5856;">
             마지막 저장 시각: <strong>${state.savedAt || '자동 저장 대기 중'}</strong><br/>
-            토종 돌봄: ${state.stats.nativeCareCount}회 · 외래종 격리: ${state.stats.invasiveIsolateCount}회
+            토종 돌봄: ${state.stats.nativeCareCount}회 · 외래종 격리: ${state.stats.invasiveIsolateCount}회 · 보호종 촬영: ${state.stats.photoCount || 0}회
           </div>
           <div style="display:flex;gap:0.8em;margin-top:0.6em;flex-wrap:wrap;justify-content:center;">
             <button class="rpg-btn active" id="btn-manual-save" style="min-width:10em;min-height:54px;">💾 지금 저장하기</button>

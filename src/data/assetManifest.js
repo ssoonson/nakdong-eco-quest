@@ -1,9 +1,3 @@
-/**
- * 전체 에셋 매니페스트
- * - assetLoader가 각 basePath에 대해 `.webp`를 먼저 찾고, 없으면 `.png`를 자동으로 불러옵니다.
- * - 두 파일 모두 없어도 게임이 멈추지 않고 임시 16비트 픽셀 그래픽으로 자동 대체됩니다.
- * - removeWhiteBg: true 인 스프라이트는 바깥 테두리가 흰색일 때 자동으로 투명 처리합니다.
- */
 export const ASSET_MANIFEST = {
   // ===== 배치 1: 16:9 순수 배경 =====
   bg_title: { basePath: 'assets/backgrounds/bg_title', removeWhiteBg: false },
@@ -48,7 +42,6 @@ export const ASSET_MANIFEST = {
   sp_otter: { basePath: 'assets/species/sp_otter', removeWhiteBg: true, tolerance: 20 }
 };
 
-/** Phase 1 구동에 먼저 불러올 핵심 18개 에셋 */
 export const PHASE1_ASSET_KEYS = [
   'bg_title',
   'bg_zone1_valley',
@@ -71,3 +64,7 @@ export const PHASE1_ASSET_KEYS = [
   'sp_bass',
   'sp_turtle'
 ];
+
+export const PHASE2_ASSET_KEYS = Object.keys(ASSET_MANIFEST).filter(
+  (k) => !PHASE1_ASSET_KEYS.includes(k)
+);

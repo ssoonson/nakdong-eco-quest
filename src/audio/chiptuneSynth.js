@@ -1,6 +1,3 @@
-/**
- * 외부 음원 파일 없이 동작하는 경량 Web Audio API 8비트 칩튠 엔진
- */
 class ChiptuneSynth {
   constructor() {
     this.ctx = null;
@@ -76,6 +73,23 @@ class ChiptuneSynth {
         this.tone(220, 0.1, 'sawtooth', 0.08, 0);
         this.tone(155, 0.16, 'sawtooth', 0.08, 0.08);
         break;
+      case 'shutter':
+        this.tone(1200, 0.035, 'square', 0.08, 0);
+        this.tone(780, 0.045, 'triangle', 0.09, 0.04);
+        this.tone(1046, 0.12, 'triangle', 0.08, 0.11);
+        break;
+      case 'quiz_ok':
+        [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.11, 'square', 0.075, i * 0.07));
+        break;
+      case 'quiz_no':
+        this.tone(260, 0.12, 'sawtooth', 0.07, 0);
+        this.tone(195, 0.18, 'sawtooth', 0.07, 0.1);
+        break;
+      case 'fanfare':
+        [523, 659, 784, 1046, 784, 1046].forEach((f, i) =>
+          this.tone(f, i === 5 ? 0.35 : 0.12, 'square', 0.08, i * 0.11)
+        );
+        break;
       case 'success':
         [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.14, 'square', 0.075, i * 0.09));
         break;
@@ -100,17 +114,18 @@ class ChiptuneSynth {
     const melodies = {
       field: [523, 587, 659, 784, 659, 587, 523, 392, 440, 523, 587, 523, 440, 392, 440, 0],
       night: [392, 440, 494, 587, 494, 440, 392, 330, 349, 392, 440, 392, 330, 294, 330, 0],
-      encounter: [330, 392, 440, 392, 494, 440, 392, 330, 349, 440, 523, 440, 494, 440, 392, 0]
+      encounter: [330, 392, 440, 392, 494, 440, 392, 330, 349, 440, 523, 440, 494, 440, 392, 0],
+      champion: [523, 523, 659, 784, 880, 784, 659, 587, 659, 784, 880, 1046, 880, 784, 659, 0]
     };
     const notes = melodies[mode] || melodies.field;
-    const tempo = mode === 'encounter' ? 230 : 340;
+    const tempo = mode === 'encounter' || mode === 'champion' ? 230 : 340;
     this.step = 0;
 
     this.bgmTimer = setInterval(() => {
       if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
       const freq = notes[this.step % notes.length];
       if (freq > 0) {
-        this.tone(freq, tempo / 1150, mode === 'encounter' ? 'square' : 'triangle', 0.025);
+        this.tone(freq, tempo / 1150, mode === 'encounter' || mode === 'champion' ? 'square' : 'triangle', 0.025);
       }
       this.step += 1;
     }, tempo);

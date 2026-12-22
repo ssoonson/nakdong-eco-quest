@@ -1,4 +1,4 @@
-# 낙동강 생태 지킴이: 에코 퀘스트 (Phase 1)
+# 낙동강 생태 지킴이: 에코 퀘스트
 
 초등 1~2학년 눈높이에 맞춰 제작한 **16비트 레트로 픽셀 생태 탐험 RPG**입니다.
 GitHub 저장소(`ssoonson/nakdong-eco-quest`)와 **Cloudflare Pages** 정적 배포 구조에 맞춰 구성되어 있습니다.
@@ -27,7 +27,7 @@ GitHub 저장소(`ssoonson/nakdong-eco-quest`)와 **Cloudflare Pages** 정적 �
 | `characters/` | `player_portrait` | 수료/완료용 주인공 정면 초상화 |
 | `characters/` | `npc_director_field` | 필드 생태 연구소장 NPC |
 | `props/` | `prop_polluted_water` | 오염된 징검다리 거품 |
-| `props/` | `prop_vine_wall` | 가시박 덩굴 장벽 (Phase 2 예고) |
+| `props/` | `prop_vine_wall` | 가시박 덩굴 장벽 |
 | `props/` | `prop_trash_bottle` | 물에 뜬 페트병 쓰레기 |
 | `species/` | `sp_beodeulchi` | 버들치 (토종) |
 | `species/` | `sp_galgyeoni` | 갈겨니 (토종) |
@@ -57,11 +57,9 @@ npm run dev
 
 ---
 
-## 3. 조작법 & `D` 키 좌표 편집 모드
+## 3. 조작법
 
 - **태블릿 / 모바일:** 가고 싶은 길이나 생물·NPC를 손가락으로 **톡 터치**하면 자동으로 이동하고 상호작용합니다.
-- **PC:** 방향키 / `WASD` 이동, `Space` / `Enter` 확인, `Esc` 에코기어, 마우스 클릭 이동.
-- **좌표 보정 디버그 모드 (`D` 키):**
-  - 게임 중 키보드 **`D`**를 누르면 이동 가능 영역(초록 다각형)과 핫스팟(노란 원)이 표시됩니다.
-  - 화면을 클릭해 새 다각형 좌표를 찍은 뒤 **`좌표 복사`**를 눌러 `src/data/maps.js`에 바로 붙여넣을 수 있습니다.
-  - `1구역 이동` / `2구역 바로 이동` / `정화키트 지급` / `건강도 +20%` 테스트 버튼도 함께 제공됩니다.
+- **PC:** 방향키 이동, `Space` / `Enter` 확인, `Esc` 에코기어, 마우스 클릭 이동.
+
+> 게임 코드는 모두 `src/` 폴더 안에 있어야 합니다. (`index.html`이 `src/main.js`를 실행합니다)

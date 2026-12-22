@@ -1,4 +1,4 @@
-import { PHASE1_ASSET_KEYS } from './data/assetManifest.js';
+import { PHASE1_ASSET_KEYS, PHASE2_ASSET_KEYS } from './data/assetManifest.js';
 import { assets } from './engine/assetLoader.js';
 import {
   createInitialState,
@@ -9,8 +9,10 @@ import {
 import { TitleScene } from './scenes/titleScene.js';
 import { OverworldScene } from './scenes/overworldScene.js';
 import { EncounterScene } from './scenes/encounterScene.js';
+import { CameraScene } from './scenes/cameraScene.js';
+import { ChampionScene } from './scenes/championScene.js';
+import { CertificateScene } from './scenes/certificateScene.js';
 import { renderEcoGearModal } from './ui/ecoGearModal.js';
-import { synth } from './audio/chiptuneSynth.js';
 
 class NakdongEcoQuestApp {
   constructor() {
@@ -36,7 +38,10 @@ class NakdongEcoQuestApp {
       </div>
     `;
 
+    // 1단계 핵심 에셋 먼저 로드해 빠르게 시작하고, 나머지는 백그라운드에서 이어서 로드
     await assets.preloadKeys(PHASE1_ASSET_KEYS);
+    assets.preloadKeys(PHASE2_ASSET_KEYS);
+
     this.setScene(new TitleScene(this));
     requestAnimationFrame((ts) => this.loop(ts));
   }
@@ -76,6 +81,10 @@ class NakdongEcoQuestApp {
     this.currentScene.enter?.();
   }
 
+  goToTitle() {
+    this.setScene(new TitleScene(this));
+  }
+
   startNewGame(nickname) {
     this.state = createInitialState(nickname);
     this.autoSave();
@@ -92,10 +101,20 @@ class NakdongEcoQuestApp {
     this.setScene(new EncounterScene(this, speciesId, hotspotId));
   }
 
+  startCamera(speciesId, hotspotId) {
+    this.setScene(new CameraScene(this, speciesId, hotspotId));
+  }
+
+  startChampion() {
+    this.setScene(new ChampionScene(this));
+  }
+
+  showCertificate() {
+    this.setScene(new CertificateScene(this));
+  }
+
   returnToOverworld() {
-    const ow = new OverworldScene(this);
-    this.setScene(ow);
-    this.checkPhase1Completion();
+    this.setScene(new OverworldScene(this));
   }
 
   onEncounterComplete(speciesId, status, hotspotId) {
@@ -110,9 +129,29 @@ class NakdongEcoQuestApp {
       this.addZoneHealth(this.state.zoneId, this.state.zoneId === 'zone1' ? 30 : 20);
     } else if (status === 'ISOLATED') {
       this.state.stats.invasiveIsolateCount += 1;
-      this.addZoneHealth(this.state.zoneId, 20);
+      this.addZoneHealth(this.state.zoneId, speciesId === 'nutria' ? 25 : 20);
     }
     this.autoSave();
+  }
+
+  onPhotoComplete(speciesId, hotspotId) {
+    this.state.ecoDex[speciesId] = 'PHOTOGRAPHED';
+    if (hotspotId && !this.state.clearedHotspots.includes(hotspotId)) {
+      this.state.clearedHotspots.push(hotspotId);
+    }
+    this.state.stats.photoCount = (this.state.stats.photoCount || 0) + 1;
+    this.addZoneHealth(this.state.zoneId, 15);
+    this.autoSave();
+  }
+
+  onChampionCleared(firstTryCorrect) {
+    this.state.finalCleared = true;
+    this.state.stats.quizFirstTryCorrect = Math.max(
+      this.state.stats.quizFirstTryCorrect || 0,
+      firstTryCorrect
+    );
+    this.autoSave();
+    this.showCertificate();
   }
 
   addZoneHealth(zoneId, amount) {
@@ -147,59 +186,6 @@ class NakdongEcoQuestApp {
       },
       onClose
     });
-  }
-
-  checkPhase1Completion() {
-    const s = this.state;
-    const stonesCleared = s.clearedObstacles.includes('z2_polluted_stones');
-    if (s.ecoHealth.zone2 >= 80 && stonesCleared) {
-      s.phase1Completed = true;
-      if (!s.phase1PopupShown) {
-        s.phase1PopupShown = true;
-        this.autoSave();
-        this.showPhase1ClearModal();
-      }
-    }
-  }
-
-  showPhase1ClearModal() {
-    synth.playSfx('success');
-    const s = this.state;
-    const portraitUrl = assets.getUrl('player_portrait');
-    const dexCount = Object.keys(s.ecoDex).length;
-
-    const modal = document.createElement('div');
-    modal.className = 'modal-backdrop interactive';
-    modal.innerHTML = `
-      <div class="rpg-box clear-card">
-        <span class="tag endangered">★ Phase 1 임무 완료 ★</span>
-        <h2 style="margin:0.15em 0;font-size:1.5em;">화명 대천천을 되살려 냈어요!</h2>
-        ${portraitUrl ? `<img src="${portraitUrl}" alt="지킴이" style="width:96px;height:96px;image-rendering:pixelated;" />` : ''}
-        <div style="font-size:0.92em;line-height:1.5;">
-          <strong>${s.nickname}</strong> 지킴이 덕분에 대천천 상류와 화명 대천천이 아주 깨끗해졌어요!<br/>
-          다음 <strong>Phase 2</strong>에서는 화명생태공원 · 을숙도 수달 촬영 · 연구소장 최종 퀴즈가 열립니다.
-        </div>
-        <div class="clear-stats">
-          <div class="clear-stat-box">1구역 건강도<br/><strong>${s.ecoHealth.zone1}%</strong></div>
-          <div class="clear-stat-box">2구역 건강도<br/><strong>${s.ecoHealth.zone2}%</strong></div>
-          <div class="clear-stat-box">생태 도감<br/><strong>${dexCount} / 13</strong></div>
-        </div>
-        <div style="display:flex;gap:0.8em;margin-top:0.3em;">
-          <button class="rpg-btn active" id="btn-keep-play">▶ 계속 탐험하기</button>
-          <button class="rpg-btn" id="btn-restart-all">🔄 처음부터</button>
-        </div>
-      </div>
-    `;
-    modal.querySelector('#btn-keep-play').addEventListener('click', () => {
-      synth.playSfx('confirm');
-      modal.remove();
-    });
-    modal.querySelector('#btn-restart-all').addEventListener('click', () => {
-      synth.playSfx('cancel');
-      clearSaveData();
-      this.setScene(new TitleScene(this));
-    });
-    this.uiLayer.appendChild(modal);
   }
 
   showToast(text) {
