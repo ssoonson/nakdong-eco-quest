@@ -55,9 +55,15 @@ export class TitleScene {
             />
           </div>
           <div class="title-actions">
-            <button class="rpg-btn active" id="btn-new-game">▶ 새로 시작하기</button>
+            <button class="rpg-btn active title-btn-two-line" id="btn-new-game">
+              <span>▶ 새로</span>
+              <span>시작하기</span>
+            </button>
             ${canContinue
-              ? `<button class="rpg-btn" id="btn-continue">📂 이어하기 (${saved.nickname})</button>`
+              ? `<button class="rpg-btn title-btn-two-line" id="btn-continue">
+                  <span>📂 이어하기</span>
+                  <span>(${saved.nickname})</span>
+                </button>`
               : ''
             }
           </div>
