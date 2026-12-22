@@ -493,18 +493,24 @@ export class OverworldScene {
       } else if (hs.type === 'WARP') {
         const bob = Math.sin(this.time * 4.5) * 4;
         ctx.save();
+        ctx.font = 'bold 15px NeoDunggeunmo, sans-serif';
+        const padX = 16;
+        const boxW = Math.max(128, Math.ceil(ctx.measureText(hs.label).width) + padX * 2);
+        const boxH = 36;
+        const margin = 10;
+        const boxX = Math.max(margin, Math.min(W - boxW - margin, hx - boxW / 2));
+        const boxY = hy - boxH / 2 + bob;
         ctx.fillStyle = 'rgba(255, 243, 156, 0.92)';
         ctx.strokeStyle = '#1d2228';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.roundRect(hx - 64, hy - 18 + bob, 128, 34, 6);
+        ctx.roundRect(boxX, boxY, boxW, boxH, 6);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#1d2228';
-        ctx.font = 'bold 15px NeoDunggeunmo, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(hs.label, hx, hy - 1 + bob);
+        ctx.fillText(hs.label, boxX + boxW / 2, boxY + boxH / 2 + 1);
         ctx.restore();
       }
     }
