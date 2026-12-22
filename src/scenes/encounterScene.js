@@ -7,6 +7,7 @@ import { synth } from '../audio/chiptuneSynth.js';
  * 플레이어 직접 참여형 조우 씬
  * - 토종 생물: 쓰레기 줍기 / 물 깨끗이 하기 / 조용히 관찰 / 인사하고 가기 (친밀도 0 -> 100%)
  * - 외래종: 먹이 유인 / 수거망 / 도감 보기 / 물러나기 (경계심 100 -> 35% 이하 후 격리)
+ * - 버튼 추천 강조(노란 배경 + ▶)는 1구역 첫 버들치 튜토리얼에서만 안내
  */
 export class EncounterScene {
   constructor(game, speciesId, hotspotId) {
@@ -14,6 +15,8 @@ export class EncounterScene {
     this.species = SPECIES_DATA[speciesId];
     this.hotspotId = hotspotId;
     this.isNative = this.species.category === 'native';
+    this.isTutorial =
+      this.species.id === 'beodeulchi' && !this.game.state.ecoDex.beodeulchi;
 
     this.meter = this.isNative ? 20 : 100; // 토종: 친밀도, 외래종: 경계심
     this.trashCleaned = false;
@@ -117,6 +120,13 @@ export class EncounterScene {
     }
   }
 
+  getTutorialGuideAction() {
+    if (!this.isTutorial || this.finished) return null;
+    if (!this.trashCleaned) return 'trash';
+    if (!this.observed) return 'observe';
+    return 'clean';
+  }
+
   renderUI() {
     const ui = this.game.uiLayer;
     const s = this.game.state;
@@ -125,6 +135,10 @@ export class EncounterScene {
       ? ''
       : (this.meter <= 35 ? 'warn' : 'danger');
     const netReady = !this.isNative && this.meter <= 35;
+
+    // 1구역 첫 버들치 튜토리얼에서만 추천 행동 강조
+    const guideAct = this.getTutorialGuideAction();
+    const isGuide = (act) => guideAct === act;
 
     ui.innerHTML = `
       <div class="rpg-box enc-enemy-status">
@@ -159,16 +173,16 @@ export class EncounterScene {
         <div class="rpg-box enc-cmd-box interactive">
           ${this.isNative
             ? `
-              <button class="rpg-btn ${!this.trashCleaned ? 'recommended' : ''}" data-act="trash" ${this.locked || this.finished ? 'disabled' : ''}>▶ 쓰레기 줍기</button>
-              <button class="rpg-btn" data-act="clean" ${this.locked || this.finished ? 'disabled' : ''}>물 깨끗이</button>
-              <button class="rpg-btn" data-act="observe" ${this.locked || this.finished ? 'disabled' : ''}>조용히 관찰</button>
-              <button class="rpg-btn" data-act="leave" ${this.locked ? 'disabled' : ''}>${this.finished ? '▶ 돌아가기' : '인사하고 가기'}</button>
+              <button class="rpg-btn ${isGuide('trash') ? 'recommended' : ''}" data-act="trash" ${this.locked || this.finished ? 'disabled' : ''}>${isGuide('trash') ? '▶ ' : ''}쓰레기 줍기</button>
+              <button class="rpg-btn ${isGuide('clean') ? 'recommended' : ''}" data-act="clean" ${this.locked || this.finished ? 'disabled' : ''}>${isGuide('clean') ? '▶ ' : ''}물 깨끗이</button>
+              <button class="rpg-btn ${isGuide('observe') ? 'recommended' : ''}" data-act="observe" ${this.locked || this.finished ? 'disabled' : ''}>${isGuide('observe') ? '▶ ' : ''}조용히 관찰</button>
+              <button class="rpg-btn ${this.finished ? 'recommended' : ''}" data-act="leave" ${this.locked ? 'disabled' : ''}>${this.finished ? '▶ 돌아가기' : '인사하고 가기'}</button>
             `
             : `
-              <button class="rpg-btn ${!netReady ? 'recommended' : ''}" data-act="lure" ${this.locked || this.finished ? 'disabled' : ''}>${!netReady ? '▶ ' : ''}먹이 유인</button>
-              <button class="rpg-btn ${netReady ? 'recommended' : ''}" data-act="net" ${this.locked || this.finished ? 'disabled' : ''}>${netReady ? '▶ ' : ''}수거망 격리</button>
+              <button class="rpg-btn" data-act="lure" ${this.locked || this.finished ? 'disabled' : ''}>먹이 유인</button>
+              <button class="rpg-btn" data-act="net" ${this.locked || this.finished ? 'disabled' : ''}>수거망 격리</button>
               <button class="rpg-btn" data-act="hint" ${this.locked || this.finished ? 'disabled' : ''}>도감 힌트</button>
-              <button class="rpg-btn" data-act="leave" ${this.locked ? 'disabled' : ''}>${this.finished ? '▶ 돌아가기' : '물러나기'}</button>
+              <button class="rpg-btn ${this.finished ? 'recommended' : ''}" data-act="leave" ${this.locked ? 'disabled' : ''}>${this.finished ? '▶ 돌아가기' : '물러나기'}</button>
             `
           }
         </div>
