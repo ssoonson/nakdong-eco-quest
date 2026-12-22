@@ -20,6 +20,8 @@ class NakdongEcoQuestApp {
     this.ctx = this.canvas.getContext('2d');
     this.ctx.imageSmoothingEnabled = false;
     this.uiLayer = document.getElementById('ui-layer');
+    this.shell = document.getElementById('stage-shell');
+    this.view = { x0: 0, x1: 1, labelScale: 1, pxUnit: 1 }; // 화면에 보이는 가로 범위 등 (씬에서 사용)
 
     this.state = createInitialState();
     this.currentScene = null;
@@ -27,6 +29,7 @@ class NakdongEcoQuestApp {
     this.toastTimer = null;
 
     this.bindEvents();
+    this.layout();
   }
 
   async init() {
@@ -54,6 +57,8 @@ class NakdongEcoQuestApp {
       this.currentScene?.onKeyUp?.(e);
     });
 
+    window.addEventListener('resize', () => this.layout());
+
     const toNorm = (clientX, clientY) => {
       const rect = this.canvas.getBoundingClientRect();
       return {
@@ -64,9 +69,13 @@ class NakdongEcoQuestApp {
 
     this.canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      if (!e.isPrimary) return; // 두 번째 손가락·손바닥 터치 무시
       const { nx, ny } = toNorm(e.clientX, e.clientY);
       this.currentScene?.onCanvasPointerDown?.(nx, ny);
     });
+
+    // 지도를 누른 손가락을 뗄 때, 방금 새로 뜬 버튼까지 눌리는 것을 방지
+    this.canvas.addEventListener('touchend', (e) => e.preventDefault(), { passive: false });
 
     this.canvas.addEventListener('pointermove', (e) => {
       const { nx, ny } = toNorm(e.clientX, e.clientY);
@@ -74,10 +83,77 @@ class NakdongEcoQuestApp {
     });
   }
 
+  /**
+   * 화면 크기에 따라 배치 모드 결정
+   * - wide: 태블릿 가로·PC / compact: 폰 가로 / portrait: 세로 화면
+   */
+  layout() {
+    const W = this.shell.clientWidth;
+    const H = this.shell.clientHeight;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const mode = W < H * 0.95 ? 'portrait' : (H < 540 ? 'compact' : 'wide');
+    this.shell.className = `mode-${mode}`;
+
+    const stageW = Math.min(W, (H * 16) / 9);
+    let fs;
+    if (mode === 'portrait') fs = clamp(W * 0.044, 15, 24);
+    else if (mode === 'compact') fs = clamp(H * 0.045, 15, 20);
+    else fs = clamp(stageW * 0.0175, 16, 26);
+
+    const ui = this.uiLayer;
+    ui.style.fontSize = `${fs.toFixed(1)}px`;
+    if (mode === 'wide') {
+      const stageH = (stageW * 9) / 16;
+      ui.style.inset = `${(H - stageH) / 2}px ${(W - stageW) / 2}px`;
+    } else {
+      ui.style.inset = ''; // CSS에서 노치 영역만 제외하고 전체 화면 사용
+    }
+    this.screen = { W, H, mode, fs, uiTop: ui.offsetTop };
+    this.updateView();
+  }
+
+  /** 씬 종류(scene.viewType)에 맞춰 캔버스 크기·위치 조정. 세로 화면 지도는 주인공을 따라감 */
+  updateView() {
+    const { W, H, mode, fs, uiTop } = this.screen;
+    const type = this.currentScene?.viewType || 'cover';
+    let cw = Math.min(W, (H * 16) / 9);
+    let left = (W - cw) / 2;
+    let top = (H - (cw * 9) / 16) / 2;
+
+    if (type === 'cover' && mode !== 'wide') {
+      cw = Math.max(W, (H * 16) / 9);
+      left = (W - cw) / 2;
+      top = (H - (cw * 9) / 16) / 2;
+    } else if (mode === 'portrait') {
+      top = uiTop + fs * (type === 'map' ? 7 : 7.2);
+      const zoom = { map: 2.1, battle: 1.3 }[type] || 1;
+      const maxH = H - top - fs * 9.5;
+      cw = Math.max(W, Math.min(W * zoom, (maxH * 16) / 9));
+      const focus = type === 'map' ? this.state.player.x : 0.48;
+      left = Math.round(Math.max(W - cw, Math.min(0, W / 2 - focus * cw)));
+    }
+
+    const ch = (cw * 9) / 16;
+    const key = `${cw.toFixed(1)}|${left.toFixed(1)}|${top.toFixed(1)}`;
+    if (key === this.viewKey) return;
+    this.viewKey = key;
+    this.canvas.style.width = `${cw}px`;
+    this.canvas.style.height = `${ch}px`;
+    this.canvas.style.transform = `translate(${left}px, ${top}px)`;
+    this.shell.style.setProperty('--below', `${top + ch - uiTop}px`);
+    this.view = {
+      x0: Math.max(0, -left / cw),
+      x1: Math.min(1, (W - left) / cw),
+      labelScale: Math.max(1, Math.min(2.2, 1100 / cw)), // 작은 화면에서도 지도 글자가 13px 안팎
+      pxUnit: 1280 / cw // 화면 1px = 캔버스 몇 px
+    };
+  }
+
   setScene(scene) {
     this.currentScene?.exit?.();
     this.currentScene = scene;
     this.uiLayer.innerHTML = '';
+    this.updateView();
     this.currentScene.enter?.();
   }
 
@@ -204,6 +280,7 @@ class NakdongEcoQuestApp {
     this.lastTime = ts;
 
     this.currentScene?.update?.(dt);
+    this.updateView();
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     this.currentScene?.render?.(this.ctx, this.canvas.width, this.canvas.height);
 

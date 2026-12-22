@@ -9,6 +9,7 @@ import { synth } from '../audio/chiptuneSynth.js';
 export class ChampionScene {
   constructor(game) {
     this.game = game;
+    this.viewType = 'battle';
     this.quizzes = pickRandomQuizzes(3);
     this.qIdx = 0;
     this.hearts = 3;

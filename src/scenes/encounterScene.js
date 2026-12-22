@@ -6,6 +6,7 @@ import { synth } from '../audio/chiptuneSynth.js';
 export class EncounterScene {
   constructor(game, speciesId, hotspotId) {
     this.game = game;
+    this.viewType = 'battle';
     this.species = SPECIES_DATA[speciesId];
     this.hotspotId = hotspotId;
     this.isNative = this.species.category === 'native';
@@ -127,9 +128,9 @@ export class EncounterScene {
           <strong>${this.species.name}</strong>
           <span class="tag ${this.species.category}">${this.species.categoryLabel}</span>
         </div>
-        <div style="display:flex;align-items:center;gap:0.5em;font-size:0.8em;">
-          <span>${this.isNative ? '친밀도' : '경계심'}</span>
-          <div class="pixel-bar" style="flex:1;">
+        <div style="display:flex;align-items:center;gap:0.5em;font-size:max(13px, 0.8em);">
+          <span style="flex-shrink:0;">${this.isNative ? '친밀도' : '경계심'}</span>
+          <div class="pixel-bar" style="flex:1;min-width:0;">
             <div class="pixel-bar-fill ${barClass}" style="width:${this.meter}%"></div>
           </div>
           <span>${this.meter}%</span>

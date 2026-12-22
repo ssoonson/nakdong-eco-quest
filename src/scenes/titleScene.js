@@ -6,6 +6,7 @@ import { synth } from '../audio/chiptuneSynth.js';
 export class TitleScene {
   constructor(game) {
     this.game = game;
+    this.viewType = 'cover';
     this.time = 0;
   }
 
@@ -38,7 +39,7 @@ export class TitleScene {
       <div class="title-overlay">
         <div class="rpg-box title-banner">
           <div class="title-sub">🌿 낙동강 · 대천천 생태 탐험 RPG</div>
-          <h1 class="title-main">낙동강 생태 지킴이: 에코 퀘스트</h1>
+          <h1 class="title-main">낙동강 생태 지킴이: <span style="display:inline-block;">에코 퀘스트</span></h1>
           <div class="title-phase">금정산 계곡부터 을숙도 · 에코센터까지 (전 구역 완전판)</div>
         </div>
 
@@ -67,9 +68,10 @@ export class TitleScene {
               : ''
             }
           </div>
-          <div style="font-size:0.74em;color:#4f5d5a;">
+          <div style="font-size:max(13px, 0.74em);color:#4f5d5a;">
             토종은 보살피고, 외래종은 격리하고, 멸종위기종은 카메라로 지켜요!
           </div>
+          <div class="rotate-hint">📱 화면을 가로로 돌리면 지도가 한눈에 보여요!</div>
         </div>
       </div>
     `;

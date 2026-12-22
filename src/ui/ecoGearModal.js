@@ -13,6 +13,7 @@ export function renderEcoGearModal(container, state, callbacks) {
   function draw() {
     const unlockedCount = Object.keys(state.ecoDex).length;
     const isDay = state.timeOfDay === 'DAY';
+    const listScroll = backdrop.querySelector('.dex-list')?.scrollTop || 0;
 
     backdrop.innerHTML = `
       <div class="ecogear-shell">
@@ -51,7 +52,7 @@ export function renderEcoGearModal(container, state, callbacks) {
               <span>${selectedSpeciesId === id ? '▶ ' : ''}${unlocked ? sp.name : '???'}</span>
             </span>
             <span style="display:flex;align-items:center;gap:0.35em;">
-              <small style="color:#556;font-size:0.74em;">${statusBadge}</small>
+              <small style="color:#556;font-size:max(13px, 0.74em);">${statusBadge}</small>
               <span class="tag ${sp.category}">${sp.categoryLabel}</span>
             </span>
           </button>
@@ -91,6 +92,8 @@ export function renderEcoGearModal(container, state, callbacks) {
         </div>
       `;
 
+      content.querySelector('.dex-list').scrollTop = listScroll;
+
       content.querySelectorAll('[data-sp]').forEach((btn) => {
         btn.addEventListener('click', () => {
           synth.playSfx('blip');
@@ -108,7 +111,7 @@ export function renderEcoGearModal(container, state, callbacks) {
               <strong>${isCurrent ? '📍 ' : ''}${z.name}</strong>
               <span class="tag native">${pct}%</span>
             </div>
-            <div style="font-size:0.78em;color:#4a5856;">${z.desc}</div>
+            <div style="font-size:max(13px, 0.78em);color:#4a5856;">${z.desc}</div>
             <div class="pixel-bar"><div class="pixel-bar-fill" style="width:${pct}%"></div></div>
           </div>
         `;
@@ -118,23 +121,23 @@ export function renderEcoGearModal(container, state, callbacks) {
         <div class="rpg-box panel-pad">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong>🗺 낙동강 · 대천천 물길 지도</strong>
-            <span style="font-size:0.82em;">지킴이: <strong>${state.nickname}</strong></span>
+            <span style="font-size:max(13px, 0.82em);">지킴이: <strong>${state.nickname}</strong></span>
           </div>
           <div class="zone-map-grid">${cards}</div>
-          <div class="mission-strip" style="font-size:0.85em;">
+          <div class="mission-strip" style="font-size:max(13px, 0.85em);">
             🎯 <strong>지금 할 일:</strong> ${callbacks.getMissionText()}
           </div>
         </div>
       `;
     } else if (activeTab === 'time') {
       content.innerHTML = `
-        <div class="rpg-box panel-pad" style="align-items:center;justify-content:center;text-align:center;">
+        <div class="rpg-box panel-pad" style="align-items:center;justify-content:safe center;text-align:center;">
           <div style="font-size:1.3em;">지금 시간은 <strong>${isDay ? '☀️ 쨍쨍한 낮' : '🌙 깜깜한 밤'}</strong>이에요!</div>
-          <div style="font-size:0.86em;color:#4a5856;max-width:34em;line-height:1.5;">
+          <div style="font-size:max(13px, 0.86em);color:#4a5856;max-width:34em;line-height:1.5;">
             낮에는 가시연꽃·큰고니가 나타나고,<br/>
             밤에는 거대 뉴트리아와 반짝이는 수달 발자국을 만날 수 있어요!
           </div>
-          <div style="display:flex;gap:0.8em;margin-top:0.5em;">
+          <div style="display:flex;gap:0.8em;margin-top:0.5em;flex-wrap:wrap;justify-content:center;">
             <button class="rpg-btn ${isDay ? 'active' : ''}" data-set-time="DAY" style="min-width:9em;min-height:56px;">☀️ 낮으로 바꾸기</button>
             <button class="rpg-btn ${!isDay ? 'active' : ''}" data-set-time="NIGHT" style="min-width:9em;min-height:56px;">🌙 밤으로 바꾸기</button>
           </div>
@@ -149,9 +152,9 @@ export function renderEcoGearModal(container, state, callbacks) {
       });
     } else if (activeTab === 'save') {
       content.innerHTML = `
-        <div class="rpg-box panel-pad" style="align-items:center;justify-content:center;text-align:center;">
+        <div class="rpg-box panel-pad" style="align-items:center;justify-content:safe center;text-align:center;">
           <div style="font-size:1.15em;">💾 <strong>${state.nickname}</strong>의 탐험 기록</div>
-          <div style="font-size:0.86em;color:#4a5856;">
+          <div style="font-size:max(13px, 0.86em);color:#4a5856;">
             마지막 저장 시각: <strong>${state.savedAt || '자동 저장 대기 중'}</strong><br/>
             토종 돌봄: ${state.stats.nativeCareCount}회 · 외래종 격리: ${state.stats.invasiveIsolateCount}회 · 보호종 촬영: ${state.stats.photoCount || 0}회
           </div>

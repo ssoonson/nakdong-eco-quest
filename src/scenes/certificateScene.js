@@ -8,6 +8,7 @@ import { synth } from '../audio/chiptuneSynth.js';
 export class CertificateScene {
   constructor(game) {
     this.game = game;
+    this.viewType = 'cover';
     this.result = this.calculateRank();
   }
 
@@ -70,10 +71,10 @@ export class CertificateScene {
       <div class="modal-backdrop interactive" style="background:rgba(16,28,24,0.45);">
         <div class="rpg-box cert-card">
           <div class="cert-header">
-            <div style="font-size:0.75em;color:#3f9b5b;">★ 낙동강 · 대천천 생태 복원 완주 ★</div>
+            <div style="font-size:max(13px, 0.75em);color:#3f9b5b;">★ 낙동강 · 대천천 생태 복원 완주 ★</div>
             <h2 style="margin:0.1em 0;font-size:1.5em;">낙동강 생태 지킴이 수료증</h2>
             <div class="cert-medal">
-              <span class="tag endangered" style="font-size:0.95em;padding:0.25em 0.7em;">🏅 ${r.rank}등급 · ${r.title} (${r.total}점)</span>
+              <span class="tag endangered" style="font-size:max(13px, 0.95em);padding:0.25em 0.7em;">🏅 ${r.rank}등급 · ${r.title} (${r.total}점)</span>
             </div>
           </div>
 
@@ -81,9 +82,9 @@ export class CertificateScene {
             <div class="cert-left">
               ${portraitUrl ? `<img src="${portraitUrl}" alt="지킴이" class="cert-portrait" />` : ''}
               <div style="font-size:1.08em;"><strong>이름: ${s.nickname}</strong></div>
-              <div style="font-size:0.8em;color:#41504c;line-height:1.45;">
-                위 어린이는 낙동강과 대천천의 토종 생물을 보살피고<br/>
-                외래종을 안전하게 격리하여 멸종위기 친구들을<br/>
+              <div style="font-size:max(13px, 0.8em);color:#41504c;line-height:1.45;word-break:keep-all;">
+                위 어린이는 낙동강과 대천천의 토종 생물을 보살피고
+                외래종을 안전하게 격리하여 멸종위기 친구들을
                 지켜냈으므로 이 수료증을 수여합니다.
               </div>
             </div>

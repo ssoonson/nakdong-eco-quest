@@ -10,6 +10,7 @@ import { synth } from '../audio/chiptuneSynth.js';
 export class OverworldScene {
   constructor(game) {
     this.game = game;
+    this.viewType = 'map';
     this.time = 0;
     this.keys = {};
     this.pathQueue = [];
@@ -19,6 +20,7 @@ export class OverworldScene {
     this.activeDialogue = null;
     this.modalOpen = false;
     this.isMoving = false;
+    this.tapRects = [];
 
     this.fireflies = Array.from({ length: 18 }, () => ({
       x: Math.random(),
@@ -61,6 +63,10 @@ export class OverworldScene {
 
   // 터치 범위가 겹치면 터치한 곳에서 가장 가까운 대상을 선택
   findTapped(tx, ty) {
+    // 이름표·화살표는 보이는 모양 그대로 눌리게
+    const hit = this.tapRects.find((r) => tx >= r.x && tx <= r.x + r.w && ty >= r.y && ty <= r.y + r.h);
+    if (hit) return hit.target;
+
     const cleared = this.game.state.clearedObstacles;
     const targets = [
       ...(this.map.obstacles || [])
@@ -598,6 +604,9 @@ export class OverworldScene {
     if (bg) ctx.drawImage(bg, 0, 0, W, H);
     else drawFallbackBackground(ctx, map.bgKey, W, H);
 
+    const ls = this.game.view.labelScale;
+    this.tapRects = [];
+
     // 1) 활성 핫스팟 렌더링
     for (const hs of this.getActiveHotspots()) {
       const hx = hs.x * W;
@@ -614,6 +623,9 @@ export class OverworldScene {
           : (isNative ? 'rgba(82, 224, 134, 0.25)' : 'rgba(235, 92, 92, 0.28)');
 
         ctx.save();
+        ctx.translate(hx, hy);
+        ctx.scale(ls, ls);
+        ctx.translate(-hx, -hy);
         ctx.strokeStyle = strokeC;
         ctx.fillStyle = fillC;
         ctx.lineWidth = isBoss ? 4 : 3;
@@ -639,19 +651,23 @@ export class OverworldScene {
         ctx.restore();
       } else if (hs.type === 'OTTER_PRINT') {
         const img = assets.get('prop_otter_print');
-        const sz = H * (0.075 + Math.sin(this.time * 5) * 0.008);
+        const sz = ls * H * (0.075 + Math.sin(this.time * 5) * 0.008);
         if (img) ctx.drawImage(img, hx - sz / 2, hy - sz / 2, sz, sz);
         else drawFallbackSprite(ctx, 'prop_otter_print', hx, hy, sz, '발자국');
       } else if (hs.type === 'WARP' || hs.type === 'CHAMPION_WARP') {
         const bob = Math.sin(this.time * 4.5) * 4;
         ctx.save();
-        ctx.font = 'bold 15px NeoDunggeunmo, sans-serif';
-        const padX = 16;
-        const boxW = Math.max(128, Math.ceil(ctx.measureText(hs.label).width) + padX * 2);
-        const boxH = 36;
+        ctx.font = `bold ${15 * ls}px NeoDunggeunmo, sans-serif`;
+        const padX = 16 * ls;
+        const boxW = Math.max(128 * ls, Math.ceil(ctx.measureText(hs.label).width) + padX * 2);
+        const boxH = 36 * ls;
         const margin = 10;
         const boxX = Math.max(margin, Math.min(W - boxW - margin, hx - boxW / 2));
-        const boxY = hy - boxH / 2 + bob;
+        const boxY = Math.max(margin, hy - boxH / 2) + bob;
+        this.tapRects.push({
+          x: boxX / W, y: (boxY - 6) / H, w: boxW / W, h: (boxH + 12) / H,
+          target: { kind: 'HOTSPOT', data: hs }
+        });
         ctx.fillStyle = hs.type === 'CHAMPION_WARP' ? 'rgba(255, 224, 102, 0.96)' : 'rgba(255, 243, 156, 0.92)';
         ctx.strokeStyle = '#1d2228';
         ctx.lineWidth = 3;
@@ -768,6 +784,60 @@ export class OverworldScene {
       }
       ctx.restore();
     }
+
+    this.drawEdgeArrows(ctx, W, H);
+  }
+
+  /** 세로 화면에서 지도 밖에 있는 목표를 가장자리 화살표로 안내 (누르면 그쪽으로 이동) */
+  drawEdgeArrows(ctx, W, H) {
+    const { x0, x1, pxUnit } = this.game.view;
+    if (x1 - x0 > 0.98) return;
+    const size = 44 * pxUnit;
+    const strip = (size + 8 * pxUnit) / W; // 화살표 줄에 가려지는 대상도 화살표로 표시
+    const cleared = this.game.state.clearedObstacles;
+    const targets = [
+      ...(this.map.obstacles || []).filter((o) => !cleared.includes(o.id)).map((data) => ({ kind: 'OBSTACLE', data })),
+      ...this.getActiveHotspots().filter((h) => h.type !== 'BENCH').map((data) => ({ kind: 'HOTSPOT', data }))
+    ];
+    const iconOf = ({ kind, data }) => {
+      if (kind === 'OBSTACLE') return '🚧';
+      if (data.type === 'NPC') return '👨‍🔬';
+      if (data.type === 'WARP') return '🚩';
+      if (data.type === 'CHAMPION_WARP') return '🏅';
+      if (data.type === 'OTTER_PRINT') return '🐾';
+      return { native: '💚', endangered: '📷' }[data.markerKind] || '❗';
+    };
+
+    for (const side of ['L', 'R']) {
+      const list = targets
+        .filter((t) => (side === 'L' ? t.data.x < x0 + strip : t.data.x > x1 - strip))
+        .sort((a, b) => a.data.y - b.data.y);
+      const gap = Math.min(size * 1.08, (H - size) / Math.max(1, list.length - 1));
+      let minY = 0;
+      list.forEach((t, i) => {
+        const maxY = H - size - (list.length - 1 - i) * gap;
+        const y = Math.min(maxY, Math.max(minY, t.data.y * H - size / 2));
+        minY = y + gap;
+        const x = side === 'L' ? x0 * W + 4 * pxUnit : x1 * W - size - 4 * pxUnit;
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 250, 220, 0.92)';
+        ctx.strokeStyle = '#1d2228';
+        ctx.lineWidth = 2 * pxUnit;
+        ctx.beginPath();
+        ctx.roundRect(x, y, size, size * 0.94, 6 * pxUnit);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#1d2228';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `bold ${15 * pxUnit}px sans-serif`;
+        ctx.fillText(side === 'L' ? '◀' : '▶', x + size * (side === 'L' ? 0.2 : 0.8), y + size * 0.48);
+        ctx.font = `${19 * pxUnit}px sans-serif`;
+        ctx.fillText(iconOf(t), x + size * (side === 'L' ? 0.62 : 0.38), y + size * 0.5);
+        ctx.restore();
+        this.tapRects.unshift({ x: x / W, y: y / H, w: size / W, h: size / H, target: t });
+      });
+    }
   }
 
   renderHUD() {
@@ -799,7 +869,7 @@ export class OverworldScene {
           <button class="rpg-btn hud-pill" id="btn-mute">${synth.muted ? '🔇' : '🔊'}</button>
         </div>
         <div class="hearts-pill">
-          <span>${s.nickname}</span>
+          <span class="hud-name">${s.nickname}</span>
           <span>${heartsStr}</span>
         </div>
       </div>

@@ -9,6 +9,7 @@ import { synth } from '../audio/chiptuneSynth.js';
 export class CameraScene {
   constructor(game, speciesId, hotspotId) {
     this.game = game;
+    this.viewType = 'fit';
     this.species = SPECIES_DATA[speciesId];
     this.hotspotId = hotspotId;
     this.isNight = speciesId === 'otter' || this.game.state.timeOfDay === 'NIGHT';
@@ -115,7 +116,7 @@ export class CameraScene {
   renderUI() {
     const ui = this.game.uiLayer;
     ui.innerHTML = `
-      <div class="rpg-box enc-enemy-status" style="top:9%;left:7.5%;">
+      <div class="rpg-box enc-enemy-status cam-status">
         <div class="status-head">
           <strong>★ ${this.species.name}</strong>
           <span class="tag endangered">${this.species.categoryLabel}</span>
@@ -128,7 +129,7 @@ export class CameraScene {
           <div>${this.message}</div>
           ${this.taken ? '<div class="dialogue-next">터치해서 습지로 돌아가기 ▼</div>' : ''}
         </div>
-        <div class="rpg-box interactive" style="padding:0.5em;display:flex;flex-direction:column;gap:0.45em;justify-content:center;">
+        <div class="rpg-box interactive cam-cmd-box">
           ${!this.taken
             ? `
               <button class="rpg-btn active" id="btn-shoot" style="min-height:54px;font-size:1.05em;">▶ 📷 찰칵! 촬영</button>

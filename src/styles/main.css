@@ -31,40 +31,39 @@ html, body {
   font-family: var(--font-pixel);
   color: var(--text-main);
   touch-action: none;
+  overscroll-behavior: none;
 }
 
 #app {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at center, #22302d 0%, #101615 100%);
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh; /* 모바일 주소창을 뺀 실제 높이 */
 }
 
 #stage-shell {
   position: relative;
-  width: min(100vw, calc(100vh * 16 / 9));
-  height: min(100vh, calc(100vw * 9 / 16));
-  aspect-ratio: 16 / 9;
-  background: #2b3a34;
-  overflow: hidden;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
-}
-
-#game-canvas {
   width: 100%;
   height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #22302d 0%, #101615 100%);
+}
+
+/* 크기·위치·글자 크기는 main.js layout()에서 화면에 맞춰 지정 */
+#game-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: block;
+  touch-action: none;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
 #ui-layer {
   position: absolute;
-  inset: 0;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   pointer-events: none;
-  font-size: clamp(12px, 1.8vw, 22px);
 }
 
 #ui-layer .interactive {
@@ -101,10 +100,16 @@ html, body {
   transition: transform 0.06s ease, background-color 0.08s ease;
 }
 
-.rpg-btn:hover,
 .rpg-btn.active {
   background: var(--accent-yellow);
   box-shadow: inset 0 0 0 2px #fff7cf, inset 0 0 0 4px var(--accent-yellow-dark);
+}
+
+/* 터치 기기에서는 누른 뒤 노란색이 남지 않도록 마우스에서만 적용 */
+@media (hover: hover) {
+  .rpg-btn:hover:not(:disabled) {
+    background: var(--accent-yellow);
+  }
 }
 
 .rpg-btn:active {
@@ -119,7 +124,7 @@ html, body {
 .tag {
   display: inline-block;
   padding: 0.12em 0.45em;
-  font-size: 0.72em;
+  font-size: max(13px, 0.72em);
   color: #ffffff;
   border: 2px solid var(--box-border);
   border-radius: 3px;
@@ -149,7 +154,7 @@ html, body {
 }
 
 .title-sub {
-  font-size: 0.78em;
+  font-size: max(13px, 0.78em);
   color: var(--badge-native);
   letter-spacing: 0.08em;
   margin-bottom: 0.25em;
@@ -164,7 +169,7 @@ html, body {
 
 .title-phase {
   margin-top: 0.35em;
-  font-size: 0.72em;
+  font-size: max(13px, 0.72em);
   color: var(--text-sub);
 }
 
@@ -187,7 +192,7 @@ html, body {
 }
 
 .nickname-row label {
-  font-size: 0.92em;
+  font-size: max(13px, 0.92em);
 }
 
 .nickname-input {
@@ -195,6 +200,7 @@ html, body {
   font-size: 1em;
   padding: 0.4em 0.65em;
   width: 11em;
+  min-height: 44px;
   border: 3px solid var(--box-border);
   border-radius: 4px;
   background: #f7fbf9;
@@ -248,7 +254,7 @@ html, body {
 .health-label {
   display: flex;
   justify-content: space-between;
-  font-size: 0.78em;
+  font-size: max(13px, 0.78em);
   margin-bottom: 0.25em;
 }
 
@@ -273,19 +279,20 @@ html, body {
 
 .mission-strip {
   padding: 0.28em 0.65em;
-  font-size: 0.72em;
+  font-size: max(13px, 0.72em);
   background: rgba(255, 252, 232, 0.94);
   border: 2px solid var(--box-border);
   border-radius: 4px;
   color: #2f2a14;
+  word-break: keep-all;
 }
 
 .hud-top-right {
   position: absolute;
-  top: 2.2%;
+  bottom: 2.2%; /* 위쪽은 3구역 출구 이름표를 가려서 아래로 배치 */
   right: 1.8%;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: flex-end;
   gap: 0.4em;
 }
@@ -297,8 +304,9 @@ html, body {
 
 .hud-pill {
   padding: 0.35em 0.7em;
-  font-size: 0.84em;
-  min-height: 40px;
+  font-size: max(13px, 0.9em);
+  min-height: 46px;
+  min-width: 46px;
 }
 
 .hearts-pill {
@@ -306,7 +314,7 @@ html, body {
   border: 3px solid var(--box-border);
   border-radius: 4px;
   padding: 0.22em 0.6em;
-  font-size: 0.85em;
+  font-size: max(13px, 0.85em);
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
@@ -328,7 +336,7 @@ html, body {
 
 .dialogue-speaker {
   display: inline-block;
-  font-size: 0.78em;
+  font-size: max(13px, 0.78em);
   color: #ffffff;
   background: var(--badge-info);
   border: 2px solid var(--box-border);
@@ -345,7 +353,7 @@ html, body {
 
 .dialogue-next {
   align-self: flex-end;
-  font-size: 0.78em;
+  font-size: max(13px, 0.78em);
   color: var(--text-sub);
   animation: blinkDown 0.85s infinite;
 }
@@ -382,7 +390,7 @@ html, body {
 }
 
 .status-sub {
-  font-size: 0.76em;
+  font-size: max(13px, 0.76em);
   color: var(--text-sub);
   margin-top: 0.25em;
 }
@@ -403,7 +411,7 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-size: 0.98em;
+  font-size: max(13px, 0.98em);
   line-height: 1.45;
   word-break: keep-all;
 }
@@ -420,7 +428,7 @@ html, body {
   width: 100%;
   height: 100%;
   min-height: 44px;
-  font-size: 0.9em;
+  font-size: max(13px, 0.9em);
   padding: 0.3em 0.4em;
   justify-content: flex-start;
   padding-left: 0.7em;
@@ -502,7 +510,7 @@ html, body {
   justify-content: space-between;
   padding: 0.4em 0.65em;
   min-height: 48px;
-  font-size: 0.88em;
+  font-size: max(13px, 0.88em);
 }
 
 .dex-item-left {
@@ -564,7 +572,7 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 0.35em;
-  font-size: 0.86em;
+  font-size: max(13px, 0.86em);
   line-height: 1.4;
 }
 
@@ -626,7 +634,7 @@ html, body {
   border: 3px solid var(--box-border);
   padding: 0.55em;
   background: #f7fbf9;
-  font-size: 0.86em;
+  font-size: max(13px, 0.86em);
 }
 
 /* Toast Notification */
@@ -639,7 +647,7 @@ html, body {
   background: #fff9d2;
   border: 3px solid var(--box-border);
   box-shadow: 0 4px 0 rgba(0,0,0,0.25);
-  font-size: 0.9em;
+  font-size: max(13px, 0.9em);
   z-index: 25;
   white-space: nowrap;
 }
@@ -694,7 +702,7 @@ html, body {
   width: 100%;
   height: 100%;
   min-height: 48px;
-  font-size: 0.94em;
+  font-size: max(13px, 0.94em);
   word-break: keep-all;
   padding: 0.35em 0.5em;
 }
@@ -760,7 +768,7 @@ html, body {
   border: 3px solid var(--box-border);
   padding: 0.35em;
   text-align: center;
-  font-size: 0.78em;
+  font-size: max(13px, 0.78em);
   display: flex;
   flex-direction: column;
   gap: 0.25em;
@@ -790,7 +798,7 @@ html, body {
   border: 3px solid var(--box-border);
   background: #f4fbf6;
   padding: 0.55em 0.85em;
-  font-size: 0.84em;
+  font-size: max(13px, 0.84em);
   display: flex;
   flex-direction: column;
   gap: 0.25em;
@@ -802,3 +810,364 @@ html, body {
   flex-wrap: wrap;
   justify-content: center;
 }
+
+.cam-cmd-box {
+  padding: 0.5em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  justify-content: center;
+}
+
+.cam-status {
+  top: 9%;
+  left: 7.5%;
+}
+
+.cert-card,
+.title-overlay {
+  touch-action: pan-y;
+}
+
+.rotate-hint {
+  display: none;
+  font-size: max(13px, 0.85em);
+  color: var(--badge-info);
+}
+
+/* ==================== 반응형: 폰 가로 · 세로 공통 ==================== */
+.mode-compact .title-overlay,
+.mode-portrait .title-overlay {
+  overflow-y: auto;
+  justify-content: safe center;
+  gap: 1em;
+  padding: 0.7em;
+}
+
+.mode-compact .title-overlay > *,
+.mode-portrait .title-overlay > * {
+  flex-shrink: 0;
+}
+
+.mode-compact .title-main,
+.mode-portrait .title-main {
+  font-size: 1.5em;
+  line-height: 1.25;
+  word-break: keep-all;
+}
+
+.mode-compact .title-banner,
+.mode-portrait .title-banner {
+  padding: 0.8em 1.2em;
+}
+
+.mode-compact .nickname-input,
+.mode-portrait .nickname-input {
+  font-size: max(16px, 1em); /* 16px 미만이면 아이폰이 입력할 때 화면을 확대함 */
+}
+
+.mode-compact .modal-backdrop,
+.mode-portrait .modal-backdrop {
+  padding: 0.5em;
+}
+
+.mode-compact .ecogear-shell,
+.mode-portrait .ecogear-shell {
+  padding: 0.45em;
+  gap: 0.45em;
+}
+
+.mode-compact .ecogear-body,
+.mode-portrait .ecogear-body {
+  gap: 0.45em;
+}
+
+.mode-compact .cert-card,
+.mode-portrait .cert-card {
+  width: 100%;
+  max-height: 100%;
+  padding: 0.9em 0.9em 0;
+}
+
+.mode-compact .cert-card > *,
+.mode-portrait .cert-card > * {
+  flex-shrink: 0;
+}
+
+.mode-compact .cert-actions,
+.mode-portrait .cert-actions {
+  position: sticky;
+  bottom: 6px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0.5em 0;
+  background: #fffdf4;
+}
+
+.mode-compact .cert-actions .rpg-btn,
+.mode-portrait .cert-actions .rpg-btn {
+  flex: 1;
+  min-width: 0 !important;
+  padding: 0.3em;
+  word-break: keep-all;
+}
+
+/* ==================== 폰 가로 ==================== */
+.mode-compact .title-overlay { gap: 0.6em; }
+.mode-compact .title-banner { padding: 0.5em 1.2em; }
+.mode-compact .title-card { padding: 0.8em 1.2em; gap: 0.55em; }
+.mode-compact .title-actions .rpg-btn.title-btn-two-line { min-height: 54px; }
+
+.mode-compact .hud-top-left {
+  top: 0.4em;
+  left: 0.4em;
+  max-width: 15.5em;
+  gap: 0.25em;
+}
+
+.mode-compact .hud-top-right {
+  right: 0.4em;
+  bottom: 0.4em;
+}
+
+.mode-compact .health-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.2em 0.5em;
+}
+
+.mode-compact .health-label {
+  flex-shrink: 0;
+  gap: 0.4em;
+  margin: 0;
+}
+
+.mode-compact .health-box .pixel-bar { min-width: 0; }
+
+.mode-compact .dialogue-wrap {
+  left: 0.5em;
+  right: 0.5em;
+  bottom: 0.4em;
+  min-height: 7em;
+  padding: 0.7em 1em;
+}
+
+.mode-compact .enc-enemy-status,
+.mode-compact .enc-player-status {
+  top: 0.4em;
+  bottom: auto;
+  width: 15em;
+  padding: 0.5em 0.75em;
+}
+
+.mode-compact .enc-enemy-status { left: 0.4em; }
+.mode-compact .enc-player-status { right: 0.4em; }
+
+.mode-compact .enc-bottom {
+  left: 0.4em;
+  right: 0.4em;
+  bottom: 0.4em;
+  height: 8em;
+  gap: 0.4em;
+}
+
+.mode-compact .enc-msg-box {
+  padding: 0.7em 0.9em;
+  font-size: 1em;
+  line-height: 1.35;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.mode-compact .enc-cmd-box .rpg-btn { font-size: 1em; }
+.mode-compact .cam-cmd-box .rpg-btn { flex: 1; min-height: 44px !important; }
+
+.mode-compact .quiz-panel {
+  left: 0.4em;
+  right: 0.4em;
+  bottom: 0.4em;
+  height: auto;
+  min-height: 8em;
+}
+
+.mode-compact .quiz-choice-btn { min-height: 54px; font-size: 1em; }
+
+.mode-compact .ecogear-nav { padding: 0.35em 0.6em; }
+.mode-compact .dex-portrait-frame { height: 6em; min-height: 6em; }
+.mode-compact .dex-detail > * { flex-shrink: 0; }
+.mode-compact .cert-portrait { width: 84px; height: 84px; }
+
+/* ==================== 세로 화면 (위: 상태 / 가운데: 게임 / 아래: 글과 버튼) ==================== */
+.mode-portrait .rotate-hint { display: block; }
+.mode-portrait .title-banner,
+.mode-portrait .title-card { width: 100%; }
+.mode-portrait .title-card { padding: 1.2em 1em; }
+.mode-portrait .title-card > div { text-align: center; word-break: keep-all; }
+.mode-portrait .title-actions { flex-wrap: wrap; }
+
+.mode-portrait #ui-layer {
+  display: flex;
+  flex-direction: column;
+}
+
+.mode-portrait .hud-top-right {
+  position: static;
+  order: 0;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4em 0.4em 0;
+}
+
+.mode-portrait .hearts-pill {
+  min-width: 0;
+  white-space: nowrap;
+  padding: 0.3em 0.4em;
+}
+
+.mode-portrait .hud-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mode-portrait .hud-btn-row { flex-shrink: 0; }
+.mode-portrait .hud-pill { padding: 0.3em 0.5em; }
+
+.mode-portrait .hud-top-left {
+  position: static;
+  order: 1;
+  max-width: none;
+  flex-direction: row;
+  align-items: stretch;
+  padding: 0.4em;
+}
+
+.mode-portrait .zone-box {
+  flex-shrink: 0;
+  font-size: max(13px, 0.92em);
+  padding: 0.4em 0.7em;
+}
+
+.mode-portrait .health-box {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25em 0.5em;
+}
+
+.mode-portrait .health-box .pixel-bar { min-width: 0; }
+
+.mode-portrait .hud-top-left > .mission-strip {
+  position: absolute;
+  top: calc(var(--below) + 0.6em);
+  left: 0.5em;
+  right: 0.5em;
+  padding: 0.8em 1em;
+  font-size: 1.05em;
+  line-height: 1.5;
+  word-break: keep-all;
+  border-width: 3px;
+}
+
+.mode-portrait .dialogue-wrap {
+  left: 0.4em;
+  right: 0.4em;
+  bottom: 0.4em;
+  min-height: calc(100% - var(--below) - 0.8em);
+  padding: 0.9em 1em;
+  font-size: 1.05em;
+}
+
+.mode-portrait .enc-enemy-status,
+.mode-portrait .enc-player-status {
+  top: 0.4em;
+  bottom: auto;
+  width: calc(50% - 0.6em);
+  min-height: 6.4em;
+  padding: 0.6em 0.7em;
+}
+
+.mode-portrait .enc-enemy-status { left: 0.4em; }
+.mode-portrait .enc-player-status { right: 0.4em; }
+.mode-portrait .enc-enemy-status.cam-status { width: calc(100% - 0.8em); min-height: 0; }
+
+.mode-portrait .status-head {
+  flex-wrap: wrap;
+  word-break: keep-all;
+}
+
+.mode-portrait .status-sub { word-break: keep-all; }
+
+.mode-portrait .enc-bottom {
+  top: calc(var(--below) + 0.4em);
+  left: 0.4em;
+  right: 0.4em;
+  bottom: 0.4em;
+  height: auto;
+  max-height: 27em;
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.4em;
+}
+
+.mode-portrait .enc-msg-box {
+  font-size: 1.1em;
+  padding: 0.9em 1em;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.mode-portrait .enc-cmd-box .rpg-btn {
+  min-height: 3.5em;
+  font-size: 1.05em;
+  justify-content: center;
+  padding: 0.3em;
+}
+
+.mode-portrait .quiz-panel {
+  top: calc(var(--below) + 0.4em);
+  left: 0.4em;
+  right: 0.4em;
+  bottom: 0.4em;
+  height: auto;
+  max-height: 27em;
+  padding: 0.9em;
+}
+
+.mode-portrait .quiz-choices { grid-template-columns: 1fr; gap: 0.5em; }
+.mode-portrait .quiz-choice-btn { font-size: 1.05em; }
+
+.mode-portrait .ecogear-nav {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0.6em;
+}
+
+.mode-portrait .ecogear-tabs { gap: 0.25em; }
+
+.mode-portrait .ecogear-tabs .rpg-btn {
+  flex: 1;
+  padding: 0.3em 0.1em;
+  font-size: max(13px, 0.9em);
+  white-space: nowrap;
+  gap: 0;
+}
+
+.mode-portrait .ecogear-body {
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+
+.mode-portrait .ecogear-body.single { grid-template-rows: minmax(0, 1fr); }
+.mode-portrait .dex-detail { order: -1; }
+.mode-portrait .dex-portrait-frame { height: 40%; min-height: 6.5em; }
+.mode-portrait .zone-map-grid { grid-template-columns: 1fr; }
+.mode-portrait .cert-grid { grid-template-columns: 1fr; }
+.mode-portrait .cert-portrait { width: 88px; height: 88px; }
+
+/* 가로 화면: 대화창이 뜨면 뒤에 겹치는 버튼 숨김 */
+.mode-wide .hud-top-right:has(~ .dialogue-wrap),
+.mode-compact .hud-top-right:has(~ .dialogue-wrap) { visibility: hidden; }
+
+/* 폰 가로 퀴즈: 연구소장 위 심사 배지가 가려지지 않게 */
+.mode-compact .enc-player-status:has(~ .quiz-panel) .status-sub { display: none; }
