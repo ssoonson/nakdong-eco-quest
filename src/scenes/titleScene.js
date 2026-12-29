@@ -69,7 +69,7 @@ export class TitleScene {
             }
           </div>
           <div style="font-size:max(13px, 0.74em);color:#4f5d5a;">
-            토종은 보살피고, 외래종은 격리하고, 멸종위기종은 카메라로 지켜요!
+            게임에서는 생물 카드의 설명을 먼저 읽어요. 야외에서는 생물을 잡거나 옮기지 말고 멀리서 관찰해요.
           </div>
           <div class="rotate-hint">📱 화면을 가로로 돌리면 지도가 한눈에 보여요!</div>
         </div>
